@@ -1,0 +1,8 @@
+name = "roast-my-localhost"
+compatibility_date = "2024-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "roast-my-localhost-db"
+database_id = "local-dev-placeholder"
+migrations_dir = "migrations"
