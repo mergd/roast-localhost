@@ -1,4 +1,4 @@
-import { Monitor } from "lucide-react";
+import { Monitor } from "@phosphor-icons/react";
 import { useIsMobile } from "../lib/device";
 import { Feed } from "../components/Feed";
 import styles from "./FeedPage.module.css";

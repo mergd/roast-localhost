@@ -1,6 +1,6 @@
 import { useState, useCallback, useRef, useEffect, type FormEvent } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Scan, Flame, ArrowLeft, Plus } from "lucide-react";
+import { Scan, Fire, ArrowLeft, Plus } from "@phosphor-icons/react";
 import { scanPorts, type PortResult } from "../lib/port-scanner";
 import { captureIframeScreenshot } from "../lib/screen-capture";
 import { generateRoast, submitToFeed } from "../lib/api";
@@ -11,6 +11,8 @@ import { PortPreview } from "../components/PortPreview";
 import { IframePreview, type IframePreviewHandle } from "../components/IframePreview";
 import { RoastResult } from "../components/RoastResult";
 import { LoopbackGuide } from "../components/LoopbackGuide";
+import { ShutterCapture, Polaroid } from "../components/ShutterCapture";
+import { RecentRoasts } from "../components/RecentRoasts";
 import styles from "./HomePage.module.css";
 
 type Phase = "idle" | "scanning" | "previews" | "selected" | "capturing" | "roasting" | "done";
@@ -26,6 +28,8 @@ export function HomePage() {
   const [loopbackBlocked, setLoopbackBlocked] = useState(false);
   const [scanDone, setScanDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [pageTitle, setPageTitle] = useState<string | null>(null);
+  const [screenshotData, setScreenshotData] = useState<string | null>(null);
 
   const iframeRef = useRef<IframePreviewHandle>(null);
 
@@ -85,7 +89,16 @@ export function HomePage() {
     setPhase("selected");
     setRoastText("");
     setSubmitted(false);
+    setPageTitle(null);
     trackEvent("port_selected", { port });
+
+    fetch(`http://localhost:${port}`, { signal: AbortSignal.timeout(3000) })
+      .then((r) => r.text())
+      .then((html) => {
+        const match = html.match(/<title[^>]*>([^<]+)<\/title>/i);
+        if (match?.[1]) setPageTitle(match[1].trim());
+      })
+      .catch(() => {});
   }, []);
 
   const handleRoast = useCallback(async () => {
@@ -113,6 +126,7 @@ export function HomePage() {
         return;
       }
 
+      setScreenshotData(screenshot);
       setPhase("roasting");
       setStreaming(true);
       setRoastText("");
@@ -140,19 +154,22 @@ export function HomePage() {
     try {
       await submitToFeed({
         port: selectedPort,
+        page_title: pageTitle ?? undefined,
         framework: PORT_LABELS[selectedPort],
         roast_text: roastText,
+        screenshot: screenshotData ?? undefined,
       });
       setSubmitted(true);
       trackEvent("roast_submitted_to_feed", { port: selectedPort });
     } catch (e) {
       console.error("Submit failed:", e);
     }
-  }, [selectedPort, roastText]);
+  }, [selectedPort, roastText, pageTitle, screenshotData]);
 
   const handleBack = useCallback(() => {
     setSelectedPort(null);
     setRoastText("");
+    setScreenshotData(null);
     setPhase("previews");
   }, []);
 
@@ -199,6 +216,8 @@ export function HomePage() {
               <Scan size={20} />
               Scan My Ports
             </button>
+
+            <RecentRoasts />
           </motion.div>
         )}
 
@@ -294,7 +313,17 @@ export function HomePage() {
                 Back to servers
               </button>
 
-              <IframePreview ref={iframeRef} port={selectedPort} />
+              {!screenshotData ? (
+                <ShutterCapture screenshot={screenshotData}>
+                  <IframePreview ref={iframeRef} port={selectedPort} />
+                </ShutterCapture>
+              ) : (
+                <Polaroid
+                  screenshot={screenshotData}
+                  port={selectedPort}
+                  pageTitle={pageTitle}
+                />
+              )}
 
               {phase === "selected" && (
                 <>
@@ -305,7 +334,7 @@ export function HomePage() {
                       to the feed.
                     </p>
                     <button className={styles.roastBtn} onClick={handleRoast}>
-                      <Flame size={18} />
+                      <Fire weight="fill" size={18} />
                       Roast This
                     </button>
                   </div>
@@ -323,6 +352,7 @@ export function HomePage() {
                   roastText={roastText}
                   streaming={streaming}
                   port={selectedPort}
+                  pageTitle={pageTitle}
                   onSubmitToFeed={handleSubmitToFeed}
                   submitted={submitted}
                 />

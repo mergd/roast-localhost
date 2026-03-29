@@ -1,10 +1,10 @@
-import { ShieldAlert } from "lucide-react";
+import { ShieldWarning } from "@phosphor-icons/react";
 import styles from "./LoopbackGuide.module.css";
 
 export function LoopbackGuide() {
   return (
     <div className={styles.container}>
-      <ShieldAlert size={24} className={styles.icon} />
+      <ShieldWarning size={24} className={styles.icon} />
       <h3 className={styles.title}>Browser is blocking localhost access</h3>
       <p className={styles.body}>
         Your browser's private network access policy is preventing us from scanning localhost ports.

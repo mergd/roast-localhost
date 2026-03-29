@@ -1,8 +1,13 @@
 name = "roast-my-localhost"
 compatibility_date = "2024-12-01"
+pages_build_output_dir = "dist"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "roast-my-localhost-db"
-database_id = "local-dev-placeholder"
+database_id = "d152d648-779f-4d48-bd22-c042dd82de13"
 migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "SCREENSHOTS"
+bucket_name = "roast-screenshots"

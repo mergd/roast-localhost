@@ -1,8 +1,8 @@
 import { type ReactNode } from "react";
-import { Flame } from "lucide-react";
+import { Fire } from "@phosphor-icons/react";
 import styles from "./Layout.module.css";
 
-type Tab = "scanner" | "feed";
+type Tab = "scanner" | "roasts";
 
 type LayoutProps = {
   activeTab: Tab;
@@ -15,10 +15,13 @@ export function Layout({ activeTab, onTabChange, children, showTabs = true }: La
   return (
     <div className={styles.shell}>
       <header className={styles.header}>
-        <div className={styles.logo}>
-          <Flame size={24} />
+        <button
+          className={styles.logo}
+          onClick={() => onTabChange("scanner")}
+        >
+          <Fire weight="fill" size={24} />
           <span className={styles.logoText}>Roast My Localhost</span>
-        </div>
+        </button>
         {showTabs && (
           <nav className={styles.tabs}>
             <button
@@ -28,10 +31,10 @@ export function Layout({ activeTab, onTabChange, children, showTabs = true }: La
               Scanner
             </button>
             <button
-              className={`${styles.tab} ${activeTab === "feed" ? styles.tabActive : ""}`}
-              onClick={() => onTabChange("feed")}
+              className={`${styles.tab} ${activeTab === "roasts" ? styles.tabActive : ""}`}
+              onClick={() => onTabChange("roasts")}
             >
-              Wall of Shame
+              Roasts
             </button>
           </nav>
         )}

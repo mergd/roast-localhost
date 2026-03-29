@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { Loader } from "lucide-react";
+import { SpinnerGap } from "@phosphor-icons/react";
 import { getFeed, type FeedRoast } from "../lib/api";
 import { FeedItem } from "./FeedItem";
 import styles from "./Feed.module.css";
@@ -30,7 +30,7 @@ export function Feed() {
   return (
     <div className={styles.container}>
       <div className={styles.header}>
-        <h2 className={styles.title}>Wall of Shame</h2>
+        <h2 className={styles.title}>Roasts</h2>
         <p className={styles.subtitle}>
           The finest localhost roasts from developers who dared to press the button.
         </p>
@@ -52,7 +52,7 @@ export function Feed() {
 
       {loading && (
         <div className={styles.loader}>
-          <Loader size={20} className={styles.spinner} />
+          <SpinnerGap size={20} className={styles.spinner} />
         </div>
       )}
 

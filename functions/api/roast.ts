@@ -1,22 +1,20 @@
 import { createOpenAI } from "@ai-sdk/openai";
 import { streamText } from "ai";
+import { checkRateLimit } from "../lib/rate-limit";
 
 interface Env {
   OPENROUTER_API_KEY: string;
+  DB: D1Database;
 }
 
-const SYSTEM_PROMPT = `You are a brutally honest, wickedly funny code reviewer and design critic. The user is showing you a screenshot of their localhost development server.
+const SYSTEM_PROMPT = `You're a stand-up comedian who moonlights as a design critic. Roast this localhost screenshot.
 
-Your job is to ROAST their work in progress. Be savage but clever — think comedy roast, not mean-spirited. Comment on:
-- The visual design (or lack thereof)
-- Layout choices
-- Color schemes
-- Typography crimes
-- Any visible bugs, placeholder text, or lorem ipsum
-- Framework-specific sins if you can identify the framework
-- The general vibe of "is this production-ready or a cry for help"
-
-Keep it to 2-3 punchy paragraphs. Be specific about what you see. End with one genuine (but backhanded) compliment.`;
+Rules:
+- 3-4 SHORT paragraphs, separated by blank lines. Each paragraph is 1-2 sentences MAX.
+- Be SPECIFIC about what you see — name colors, fonts, layout choices, visible text.
+- Punchlines > essays. Think tweets, not blog posts.
+- One backhanded compliment at the end.
+- No filler, no "buckle up", no "let's dive in". Just jokes.`;
 
 interface RoastRequest {
   screenshot: string;
@@ -24,11 +22,38 @@ interface RoastRequest {
 }
 
 export const onRequestPost: PagesFunction<Env> = async (context) => {
+  const ip = context.request.headers.get("cf-connecting-ip") ?? "unknown";
+  const { allowed } = await checkRateLimit({
+    db: context.env.DB,
+    key: `roast:${ip}`,
+    limit: 10,
+    windowSeconds: 60,
+  });
+
+  if (!allowed) {
+    return Response.json(
+      { error: "Too many roasts. Chill for a minute." },
+      { status: 429 }
+    );
+  }
+
   const { screenshot, port } = (await context.request.json()) as RoastRequest;
 
   if (!screenshot || !port) {
     return Response.json({ error: "Missing screenshot or port" }, { status: 400 });
   }
+
+  const base64Length = screenshot.length * 0.75;
+  if (base64Length > 2 * 1024 * 1024) {
+    return Response.json({ error: "Screenshot too large (max 2MB)" }, { status: 413 });
+  }
+
+  const match = screenshot.match(/^data:([^;]+);base64,(.+)$/);
+  if (!match) {
+    return Response.json({ error: "Invalid screenshot format" }, { status: 400 });
+  }
+
+  const [, mediaType, base64Data] = match;
 
   const openrouter = createOpenAI({
     baseURL: "https://openrouter.ai/api/v1",
@@ -42,7 +67,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
       {
         role: "user",
         content: [
-          { type: "image", image: screenshot },
+          { type: "image", image: base64Data, mediaType },
           { type: "text", text: `Roast this localhost:${port} screenshot. No mercy.` },
         ],
       },

@@ -4,7 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "wrangler pages dev --proxy 5173 -- bunx vite",
+    "dev": "vite",
+    "dev:api": "wrangler pages dev",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
@@ -13,9 +14,10 @@
   "dependencies": {
     "@ai-sdk/openai": "^3.0.48",
     "@base-ui-components/react": "^1.0.0-rc.0",
+    "@phosphor-icons/react": "^2.1.10",
     "ai": "^6.0.141",
+    "date-fns": "^4.1.0",
     "framer-motion": "^12.38.0",
-    "lucide-react": "^1.7.0",
     "posthog-js": "^1.364.1",
     "react": "^19.2.4",
     "react-dom": "^19.2.4"

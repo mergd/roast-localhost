@@ -1,5 +1,5 @@
 import { useState, useRef, forwardRef, useImperativeHandle } from "react";
-import { Loader, AlertTriangle } from "lucide-react";
+import { SpinnerGap, Warning } from "@phosphor-icons/react";
 import styles from "./IframePreview.module.css";
 
 type IframePreviewProps = {
@@ -33,13 +33,13 @@ export const IframePreview = forwardRef<IframePreviewHandle, IframePreviewProps>
         <div className={styles.viewport}>
           {loading && !error && (
             <div className={styles.overlay}>
-              <Loader size={24} className={styles.spinner} />
+              <SpinnerGap size={24} className={styles.spinner} />
               <span>Loading preview...</span>
             </div>
           )}
           {error && (
             <div className={styles.overlay}>
-              <AlertTriangle size={24} />
+              <Warning size={24} />
               <span>Could not load iframe preview</span>
               <span className={styles.hint}>
                 The server might block embedding, but we can still capture a screenshot.

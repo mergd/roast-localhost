@@ -39,6 +39,7 @@ export type FeedRoast = {
   page_title: string | null;
   framework: string | null;
   roast_text: string;
+  screenshot_url: string | null;
   submitted_at: string;
   likes: number;
 };
@@ -66,6 +67,7 @@ export async function submitToFeed(roast: {
   page_title?: string;
   framework?: string;
   roast_text: string;
+  screenshot?: string;
 }): Promise<FeedRoast> {
   const res = await fetch(`${API_BASE}/feed`, {
     method: "POST",

@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
-import { Flame } from "lucide-react";
+import { Fire } from "@phosphor-icons/react";
 import { PORT_LABELS } from "../lib/constants";
 import styles from "./PortPreview.module.css";
 
@@ -136,7 +136,7 @@ export function PortPreview({ port, onSelect, onLoadResult }: PortPreviewProps) 
       <div className={styles.meta}>
         <span className={styles.port}>:{port}</span>
         <span className={styles.label}>{label}</span>
-        <Flame size={14} className={styles.roastIcon} />
+        <Fire weight="fill" size={14} className={styles.roastIcon} />
       </div>
     </motion.button>
   );
